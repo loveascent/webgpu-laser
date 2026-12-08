@@ -12,7 +12,7 @@ Bilder dazu: Laser-Bühne v2 (Rauchbox abgeschnitten), Niagara Carnage (Redefine
 ## Punkte
 1. Eigenanteil prüfen – **Befund fertig, noch nicht berichtet**: Eigener Code ist Fluid-Gas-Planet/effekte (05./06.10.) und die VFX-Karte (05./06.12.); Formeln mit Quellen. Fremde Schnipsel: udTriangle (Quilez) in schnitt.wgsl, fbm-Drehmatrix (Quilez) in netz.wgsl, hash2 sin-fract (Gemeingut), ACES-Konstanten (Narkowicz 2015). Rapier (Apache-2.0, 2 MB) liegt nicht im Repo, kommt per CDN.
 2. Eigenes Repo `E:\Claude\webgpu-laser` → GitHub `loveascent/webgpu-laser` (noch nicht angelegt).
-3. Versionsnummern, „das cinematische“ als Version: v1 = Urfassung 06.10. (versionen/v1-2026-10-06), v2 = Bühne 08.12. (versionen/v2-2026-12-08), v3 = Hauptseite (Ur-Rauch + Würfel + Leuchten/Bloom = cinematisch).
+3. Versionsnummern, „das cinematische“ als Version: v1 = Urfassung 06.10. (versionen/v1), v2 = Bühne 08.12. (versionen/v2), v3 = Hauptseite (Ur-Rauch + Würfel + Leuchten/Bloom = cinematisch).
 4. Rauchbox größer (qualitaet.js gasRaum + rauchraum 3.2), Ur-Rauch bleibt (Kopplung Teil 1 wörtlich), keine Funken.
 5. fps + ms/Bild + GPU-ms im HUD – **offen (main.js)**.
 6. Todesstern-Absturz: Ursache = schneller Wechsel verliert Ladeanforderung, Wand rechnet mit Mond-Vorgaben → weiß. Fix: Lade-Warteschlange + `R = {...Start, ...mod.vorgaben}` – **offen (main.js)**.

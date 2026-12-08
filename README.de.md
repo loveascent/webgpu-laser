@@ -4,8 +4,8 @@
 
 ### ▶ Direkt starten
 - **Laser auf der VFX-Karte** (Laser + Würfel, Feintuning im Panel): https://loveascent.github.io/webgpu-laser/?lang=de
-- v2 · Bühne mit Menü: https://loveascent.github.io/webgpu-laser/versionen/v2-2026-12-08/effekte/laser-wand/
-- v1 · Ur-Rauch (06.10.): https://loveascent.github.io/webgpu-laser/versionen/v1-2026-10-06/effekte/laser-wand/
+- v2 · Bühne mit Menü: https://loveascent.github.io/webgpu-laser/versionen/v2/effekte/laser-wand/
+- v1 · Ur-Rauch (06.10.): https://loveascent.github.io/webgpu-laser/versionen/v1/effekte/laser-wand/
 
 Braucht einen Browser mit WebGPU (aktuelles Chrome oder Edge). [English](README.md)
 

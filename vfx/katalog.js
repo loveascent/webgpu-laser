@@ -68,11 +68,11 @@ const V = (id, name, laden, extra = {}) => ({ id, name, laden, ...extra });
 //   Laser trifft Wand: Fluid-Gas-Planet/effekte/laser-wand (05./06.10.2026, Rauch, Schwenkbahn, ohne Funken)
 //   Feuerstrahl: PyroLiquid/public/strahl.html (25.11.2026, WGSL-Port von force-field-vfx-threejs, MIT → nur lokal)
 const URSEITE = {
-  laser: [V('08.12.', '08.12. Laser-Bühne v2 – Haken + Version je Funktion (neuer Tab)', null, { seite: '../versionen/v2-2026-12-08/effekte/laser-wand/' }),
-    V('06.10.', '06.10. Urfassung Laser-Bühne (Wand + Todesstern/Mond) – unverändert (neuer Tab)', null, { seite: '../versionen/v1-2026-10-06/effekte/laser-wand/' })],
+  laser: [V('08.12.', '08.12. Laser-Bühne v2 – Haken + Version je Funktion (neuer Tab)', null, { seite: '../versionen/v2/effekte/laser-wand/' }),
+    V('06.10.', '06.10. Urfassung Laser-Bühne (Wand + Todesstern/Mond) – unverändert (neuer Tab)', null, { seite: '../versionen/v1/effekte/laser-wand/' })],
   rakete: [V('21.11.', '21.11. Gas-Kern Raketenstart – eigene Seite (aus Epic-HLSL, nur lokal)', null, { seite: '../alt/original/gas-kern/web/index.html?preset=rakete', nurLokal: '../alt/original/gas-kern/web/index.html' })],
   explosion: [V('21.11.', '21.11. Gas-Kern Explosion – eigene Seite (aus Epic-HLSL, nur lokal)', null, { seite: '../alt/original/gas-kern/web/index.html?preset=explosion', nurLokal: '../alt/original/gas-kern/web/index.html' })],
-  laserwand: V('06.10.', '06.10. Urfassung – eigene Seite, unverändert (neuer Tab)', null, { seite: '../versionen/v1-2026-10-06/effekte/laser-wand/' }),
+  laserwand: V('06.10.', '06.10. Urfassung – eigene Seite, unverändert (neuer Tab)', null, { seite: '../versionen/v1/effekte/laser-wand/' }),
   feuerstrahl: V('25.11.', '25.11. Urfassung – eigene Seite, unverändert (neuer Tab, MIT, nur lokal)', null, { seite: '../alt/original/strahl/strahl.html', nurLokal: '../alt/original/strahl/strahl.html' }) };
 const ALT = {
   laser: [V('01.12.', '01.12. Mond – Urfassung als Kartenmodul', fest(A1 + 'laser/modul.js'), { dazu: [] }),

@@ -92,6 +92,23 @@ function menues(welt) {
   canvas.addEventListener('pointerdown', () => menueZu());
   addEventListener('keydown', (e) => { if (e.key === 'Escape') menueZu(); });
   const pk = $('#pause-knopf');
+  // Laser-Repo 08.12.: Qualität und Bildgrenze in der Leiste; unter 25 fps (3 s lang) automatisch eine Stufe niedriger
+  {
+    const STUFEN = ['niedrig', 'mittel', 'hoch', 'ultra'], E = welt.einstellungen;
+    const q = el('select', { class: 'knopf', title: 'Qualität (unter 25 fps automatisch niedriger)' }, ...STUFEN.map((x) => el('option', { value: x }, 'Qualität: ' + x)));
+    const f = el('select', { class: 'knopf', title: 'höchste Bildrate' }, ...[30, 60, 120, 144, 1000].map((x) => el('option', { value: x }, x === 1000 ? 'fps: frei' : 'max ' + x + ' fps')));
+    q.value = E.stufe; f.value = String(E.maxFps);
+    q.onchange = () => { E.stufe = q.value; welt.schmutz(); langsam = 0; };
+    f.onchange = () => { E.maxFps = +f.value; if (welt.schleife) welt.schleife.maxFps = E.maxFps; };
+    pk.after(q, f);
+    let langsam = 0;
+    setInterval(() => {
+      if (E.pause || !welt.instanzen.length || !welt.fps) { langsam = 0; return; }
+      langsam = welt.fps < 25 ? langsam + 1 : 0;
+      const i = STUFEN.indexOf(E.stufe);
+      if (langsam >= 3 && i > 0) { E.stufe = STUFEN[i - 1]; q.value = E.stufe; welt.schmutz(); langsam = -3; }
+    }, 1000);
+  }
   pk.onclick = () => { welt.einstellungen.pause = !welt.einstellungen.pause; const h = $('[data-welt="pause"]'); if (h) h.checked = welt.einstellungen.pause; welt.schmutz(); };
   const zeigen = () => { const an = welt.einstellungen.pause; pk.classList.toggle('an', an); pk.textContent = an ? '▶ Weiter' : '⏸ Pause'; requestAnimationFrame(zeigen); };
   zeigen();
@@ -432,7 +449,6 @@ function bauWeltRegler(welt) {
   };
   box.append(el('div', { class: 'gruppe-koerper' },
     haken('Effekte wirken aufeinander', 'koppeln'), haken('Alles anhalten', 'pause'), haken('Maßlatte (Größenvergleich, 1,8 m)', 'massstab'),
-    wahl('Qualität', 'stufe', ['niedrig', 'mittel', 'hoch', 'ultra'], () => welt.schmutz()),
     wahl('Lichtstimmung', 'licht', Object.keys(LICHT)),
     oberflaeche(), massstab(), feintuning(),
     regler('Sonne: Richtung (°)', 'sonneAz', 0, 360, 1), regler('Sonne: Höhe (°)', 'sonneHoehe', 2, 90, 1), regler('Sonne: Stärke', 'sonneStaerke', 0, 3, 0.05),

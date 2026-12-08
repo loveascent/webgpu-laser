@@ -3,7 +3,7 @@
 **A laser cuts concrete in real time – Gaussian beam, ablation, smoke and fire in a 3D gas grid, and a cube that falls apart.**
 
 ### ▶ Play it now
-- **v3 · cinematic** (wall + cube, large smoke volume, bloom): https://loveascent.github.io/webgpu-laser/
+- **Laser on the VFX map** (laser + cube, all fine-tuning in the panel): https://loveascent.github.io/webgpu-laser/
 - v2 · stage with menu: https://loveascent.github.io/webgpu-laser/versionen/v2-2026-12-08/effekte/laser-wand/
 - v1 · original smoke (06 Oct): https://loveascent.github.io/webgpu-laser/versionen/v1-2026-10-06/effekte/laser-wand/
 

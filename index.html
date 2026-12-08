@@ -1,42 +1,56 @@
 <!doctype html>
-<!-- Laser · v3 · 08.12.2026 – WebGPU-Laser schneidet Beton, Rauch und Feuer im 3D-Gasgitter. Optik: Atrium-Kit (kit/) + Oberfläche der VFX-Karte (ui/). -->
+<!-- VFX-Karte · eine Seite, eine 3D-Karte, alle Effekte. Optik: Atrium-Kit (kit/). Rechnen und Zeichnen: nur WebGPU. -->
 <html lang="de" data-theme="nacht">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>WebGPU Laser · v3</title>
-<meta name="description" content="Real-time WebGPU laser cutting concrete: Gaussian beam, ablation, smoke and fire in a 3D gas grid, cuttable cube with rigid-body fragments.">
+<title>WebGPU Laser</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="kit/kit.css">
-<link rel="stylesheet" href="ui/ui.css">
-<link rel="stylesheet" href="ui/laser.css">
+<link rel="stylesheet" href="core/ui.css">
 </head>
 <body>
-<canvas id="bild" aria-label="Laser scene"></canvas>
+<canvas id="karte" aria-label="3D-Karte: Effekte ziehen, Kamera drehen und zoomen"></canvas>
+<canvas id="zeichen" aria-hidden="true"></canvas>
 
+<!-- Leiste oben: alle Menüs (wie Homeworld / Office). Inhalte unverändert, nur hierher umgezogen. -->
 <header class="leiste" id="leiste">
-  <b class="marke">Laser · v3</b>
-  <label class="feld"><span data-t="szene"></span> <select id="szene"></select></label>
-  <label class="feld"><span data-t="version"></span> <select id="version"></select></label>
-  <details class="menue"><summary class="knopf" data-t="grafik"></summary>
-    <div class="platte glass thick">
-      <label class="zeile"><span data-t="qualitaet"></span> <select id="quali"></select></label>
-      <label class="zeile"><span data-t="bildrate"></span> <select id="fps"><option value="30">30</option><option value="60">60</option><option value="120">120</option><option value="144">144</option><option value="1000" data-t="frei"></option></select></label>
-    </div></details>
-  <button class="knopf schalter" id="feuer" data-t="feuer"></button>
-  <button class="knopf" id="neu" data-t="neu"></button>
-  <details class="menue"><summary class="knopf" title="?">?</summary>
-    <div class="platte glass thick"><p class="hilfe" id="hinweis"></p></div></details>
-  <button class="knopf klein" id="sprache"></button>
+  <b class="marke">Laser</b>
+  <button class="knopf schalter" id="effekt-knopf" title="Effektauswahl links ein- und ausklappen">＋ Effekte</button>
+  <details class="menue" data-menue="liste"><summary class="knopf">Auf der Karte <span id="anzahl"></span></summary>
+    <div class="platte glass thick"><div id="aktiv"></div></div></details>
+  <details class="menue" data-menue="vorlagen"><summary class="knopf">Wechselwirkung</summary>
+    <div class="platte glass thick"><p class="faint small">Mehrere Effekte, die aufeinander wirken, auf einmal setzen.</p><div class="chips" id="vorlagen"></div></div></details>
+  <details class="menue" data-menue="welt"><summary class="knopf">Welt &amp; Grafik</summary>
+    <div class="platte glass thick"><div id="welt-regler"></div></div></details>
+  <button class="knopf schalter" id="ziel-knopf" title="Zielmodus (L): Strahl folgt der Maus, linke Taste hält Feuer" hidden>🎯 Zielen (L)</button>
+  <button class="knopf schalter" id="pause-knopf" title="Alles anhalten (Leertaste)">⏸ Pause</button>
+  <details class="menue" data-menue="hilfe"><summary class="knopf" title="Bedienung">?</summary>
+    <div class="platte glass thick rechtsbuendig"><p class="hilfe" id="hinweis">Mit Waffe: auf einem Körper drücken und ziehen schneidet (Leiste unten: Zeichnen, Angriff, Greifen) · Ziehen daneben: Kamera (Alt: immer) · auf einem Effekt ziehen: verschieben und werfen (Umschalt: heben) · Doppelklick / F: zentrieren und folgen · lösen: Doppelklick ins Leere, rechte Taste, W A S D · Rad: Zoom · Punkte: Griffe ziehen · L: Laser zielen (linke Taste halten = Feuer, rechte Taste = Kamera drehen, Todesstern ziehen = verschieben, Esc = Ende) · Entf: entfernen · Leertaste: Pause</p></div></details>
   <div class="status" id="hud" role="status"></div>
 </header>
 
-<aside class="seite rechts tuning glass thick angedockt" id="rechts">
+<!-- Feintuning des gewählten Effekts: schwebt neben dem Effekt, Linie zum Effekt (ui.js: karteFuehren) -->
+<aside class="seite rechts tuning glass thick" id="rechts" hidden>
   <section id="auswahl"></section>
 </aside>
 
+<!-- Effektauswahl: Seitenfenster wie die Feintuning-Karte (am Kopf ziehen, links/rechts einrasten, Größe an der Ecke, ein- und ausklappbar) -->
+<aside class="seite tuning effekte glass thick" id="links" hidden>
+  <div class="auswahl-kopf">
+    <div class="kopf-zeile"><b>Effekte</b>
+      <button class="knopf klein rund" data-kopf="seite" title="rechts andocken (oder am Kopf ziehen und irgendwo ablegen)">⇥</button>
+      <button class="knopf klein rund" data-kopf="klappen" title="einklappen">▾</button>
+      <button class="knopf klein rund" data-kopf="zu" title="Effektauswahl schließen">✕</button></div>
+    <input class="suche" id="suche" type="search" placeholder="Effekt suchen …" aria-label="Effekt suchen">
+  </div>
+  <div id="katalog"></div>
+</aside>
+
+<!-- Waffenleiste (ui.js: waffenLeiste) -->
+<nav class="waffen" id="waffen" hidden aria-label="Waffe"></nav>
+
 <div class="meldung glass thick" id="meldung" hidden></div>
-<div class="meldung glass thick" id="warnung" style="display:none"></div>
-<script type="module" src="effekte/laser-wand/main.js"></script>
+<script type="module" src="core/ui.js"></script>
 </body>
 </html>

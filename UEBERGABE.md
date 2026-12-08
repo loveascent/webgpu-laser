@@ -34,3 +34,9 @@ Bilder dazu: Laser-Bühne v2 (Rauchbox abgeschnitten), Niagara Carnage (Redefine
 4. docs/bilder 2560×1440; README.md + README.de.md (Stil procedural-planets), LICENSE PolyForm NC 1.0.0, NOTICE.md, .github/workflows/pages.yml, START.cmd
 5. gh repo create loveascent/webgpu-laser --public, Push (Identität loveascent noreply), Pages versuchen
 6. Rapier-Fix in der VFX-Karte, Server 5330/5320 beenden, Abschlussliste
+
+## Urteil des Auftraggebers 08.12. abends: 50 % am Auftrag vorbei
+1. CSS der VFX-Karte nicht 1:1 übernommen. 2. Mehrere CSS gemischt (kit + ui.css + laser.css), Regler drangeklatscht.
+Richtig wäre: **VFX-Karte (webgpu-vfx) 1:1 kopieren, Bühne leeren, mit Laser + Würfeln befüllen, deren Feintuning im Karten-Panel.** Keine eigene Leiste/Menüs, nichts erfinden.
+Englisch fehlt aus seiner Sicht komplett. Offen außerdem: Laden hing in den letzten Läufen (Würfel/Rapier-Worker), Fotos, Rapier-Fix in der VFX-Karte.
+Gepusht ist der Zwischenstand: github.com/loveascent/webgpu-laser (Pages an).

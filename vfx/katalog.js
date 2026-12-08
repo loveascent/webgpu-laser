@@ -108,3 +108,8 @@ for (const k of ALLE) {
 // Laser-Repo 08.12.2026: nur Laser und schneidbare Körper aus der VFX-Karte
 const NUR = new Set(['angriff', 'laser', 'laserwand', 'mond', 'wand', 'wuerfel']);
 export const KATALOG = ALLE.filter((e) => NUR.has(e.art));
+// Laser-Repo: die Kachel mit dem Wandbild setzt Laser + Betonwand; der Mond-Laser ist eine eigene Kachel
+for (const e of KATALOG) {
+  if (e.art === 'laserwand') { e.verborgen = false; e.name = 'Laser → Betonwand'; e.info = 'Laser schneidet die Betonwand; L = zielen'; }
+  if (e.art === 'laser') { e.name = 'Laser → Mond'; }
+}

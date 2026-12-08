@@ -99,7 +99,7 @@ const DAZU_VERSIONEN = { laser: [
   V('06.12. Wand', '06.12. Wand (Funken, Sofortschnitt)', fest('./laser/modul.js'), { dazu: [{ art: 'wand', versatz: [2.8, 0, 0] }] }),
   V('06.12. Würfel', '06.12. 4-m-Würfel (Angriff)', fest('./laser/modul.js'), { dazu: [{ art: 'wuerfel', versatz: [3.5, 0, -6], werte: { groesse: 2 } }] })] };
 // Standard: der Stand vor dem ungefragten Umschreiben (Laser: 05.12., Wasser/Feuerstrahl: Original, Milch: mit Glas); sonst der jüngste
-const STANDARD_VERSION = { milch: '25.11.', laser: '05.12.', laserwand: '01.12.', mond: '05.12.', wand: '05.12.', feuerstrahl: '01.12.', wasser: '01.12.', ozean: '01.12.', flow: '01.12.' };
+const STANDARD_VERSION = { milch: '25.11.', laser: '01.12.', laserwand: '01.12.', mond: '05.12.', wand: '05.12.', feuerstrahl: '01.12.', wasser: '01.12.', ozean: '01.12.', flow: '01.12.' };
 for (const k of ALLE) {
   k.versionen = [...[URSEITE[k.art] ?? []].flat(), ...(ALT[k.art] ?? []), ...(DAZU_VERSIONEN[k.art] ?? []), V('06.12.', k.art === 'laser' ? '06.12. Mond (Funken, Sofortschnitt)' : '06.12. aktuell', k.laden, { dazu: k.dazu, ...(k.nurLokal ? { nurLokal: k.nurLokal } : {}) })];
   k.standardVersion = STANDARD_VERSION[k.art] ?? '06.12.';

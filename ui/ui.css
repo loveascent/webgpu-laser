@@ -1,0 +1,282 @@
+/* Aufbau der VFX-Karte. Farben, Schrift und Glas kommen aus dem Atrium-Kit (kit/); hier stehen Anordnung und Feinschliff.
+   Leitidee (wie Homeworld): die Szene hat das Bild. Oben eine schlanke Leiste mit Menüs, das Feintuning schwebt als Karte neben dem
+   gewählten Effekt (Linie zum Effekt, ui.js karteFuehren) oder ist rechts angedockt. Farbe nur als Wegweiser.
+   Zwei Oberflächen aus derselben Datei: dunkel = Thema „nacht“ (Standard), hell = Thema „wolke“ (Welt & Grafik → Oberfläche). */
+
+/* ---------- Werte je Oberfläche ---------- */
+:root, [data-theme] {
+  --grad: linear-gradient(135deg, var(--accent-2), var(--accent) 55%, var(--accent-3));
+  --karte: color-mix(in oklch, var(--surface) 70%, transparent);
+  --karte-hover: color-mix(in oklch, var(--surface-2) 90%, transparent);
+  --kante: oklch(1 0 0 / .1);
+  --seite-bg: color-mix(in oklch, var(--bg-2) 62%, transparent);
+  --schatten-klein: 0 1px 2px oklch(0 0 0 / .2);
+  --schatten-gross: 0 24px 60px -24px oklch(0 0 0 / .7);
+}
+[data-theme="wolke"] {
+  --accent: oklch(.55 .2 268); --accent-2: oklch(.6 .16 238); --accent-3: oklch(.62 .19 342);   /* kräftiger als das Kit */
+  --karte: color-mix(in oklch, var(--surface) 62%, transparent);
+  --karte-hover: color-mix(in oklch, var(--surface) 88%, transparent);
+  --kante: oklch(1 0 0 / .7);
+  --seite-bg: linear-gradient(165deg, oklch(1 0 0 / .55), oklch(1 0 0 / .18) 45%, color-mix(in oklch, var(--accent) 6%, transparent)), color-mix(in oklch, var(--surface) 46%, transparent);
+  --schatten-klein: 0 1px 2px oklch(.4 .06 268 / .08), 0 4px 12px -6px oklch(.4 .08 268 / .18);
+  --schatten-gross: 0 24px 60px -24px oklch(.35 .1 268 / .35);
+}
+
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); scrollbar-gutter: auto; }
+#karte, #zeichen { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#karte { touch-action: none; cursor: grab; }
+#karte:active { cursor: grabbing; }
+#karte.zielt, #karte.zielt:active { cursor: crosshair !important; }
+body.zielmodus #rechts, body.zielmodus #links { visibility: hidden; }   /* beim Zielen deckt nichts die Szene zu */
+#zeichen { pointer-events: none; z-index: 1; }
+
+/* ---------- Leiste oben ---------- */
+.leiste {
+  position: fixed; top: 10px; left: 10px; right: 10px; z-index: 4; height: 46px; padding: 0 8px 0 16px; border-radius: 18px;
+  display: flex; align-items: center; gap: 6px;
+}
+/* Glas der Leiste auf einer Unterschicht: hätte die Leiste selbst backdrop-filter, würde sie zur „Backdrop-Wurzel“ und die
+   Menüplatten darin könnten die Szene nicht mehr weichzeichnen (und fixierte Platten hingen an der Leiste statt am Fenster) */
+.leiste::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--seite-bg);
+  -webkit-backdrop-filter: blur(26px) saturate(190%); backdrop-filter: blur(26px) saturate(190%);
+  box-shadow: inset 0 1px 0 var(--kante), inset 0 0 0 1px color-mix(in oklch, var(--kante) 60%, transparent), var(--schatten-gross);
+}
+.marke { font: 780 17px/1 var(--font-display); letter-spacing: -.02em; margin-right: 10px; white-space: nowrap;
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.menue { position: relative; }
+.menue > summary { list-style: none; display: flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 600; }
+.menue > summary::-webkit-details-marker { display: none; }
+.menue > summary:not([title])::after { content: '▾'; font-size: 10px; color: var(--text-3); transition: rotate var(--t) var(--ease-out); }
+.menue[open] > summary { background: var(--grad); color: #fff; border-color: transparent; }
+.menue[open] > summary::after { color: #fff; rotate: 180deg; }
+.platte {
+  position: absolute; top: calc(100% + 10px); left: 0; z-index: 5; width: 320px; max-height: min(72vh, calc(100vh - 90px)); overflow-y: auto;
+  padding: 14px; border-radius: 22px; scrollbar-width: thin; animation: auf var(--t) var(--ease-out);
+}
+.platte.glass.thick { background: var(--seite-bg); --glass-blur: 30px; --glass-sat: 190%; box-shadow: inset 0 1px 0 var(--kante), inset 0 0 0 1px color-mix(in oklch, var(--kante) 60%, transparent), var(--schatten-gross); }
+.platte.breit { width: 560px; }
+.platte.rechtsbuendig { left: auto; right: 0; }
+@keyframes auf { from { opacity: 0; translate: 0 -6px; scale: .98; } }
+.suche {
+  width: 100%; margin-bottom: 6px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--karte-hover);
+  color: var(--text); font: inherit; font-size: var(--fs-sm); box-shadow: var(--schatten-klein);
+}
+.suche:focus { outline: none; border-color: var(--accent-line); box-shadow: var(--focus); }
+.schalter.an { background: var(--grad); color: #fff; border-color: transparent; }
+.hilfe { font-size: var(--fs-sm); line-height: 1.6; color: var(--text-2); }
+.status {
+  margin-left: auto; min-width: 0; max-width: 46vw; padding: 5px 12px; border-radius: 999px; background: var(--karte);
+  font: 11.5px/1.4 var(--mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; color: var(--text-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.status .schlecht { color: var(--bad); font-weight: 700; }
+
+/* ---------- Feintuning-Karte ---------- */
+.seite {
+  position: fixed; top: 68px; width: 324px; max-height: calc(100vh - 82px); border-radius: 26px; padding: 14px; display: flex; flex-direction: column;
+  gap: 12px; overflow-y: auto; box-sizing: border-box; z-index: 3; scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--accent) 30%, transparent) transparent;
+}
+.seite.glass.thick {
+  --glass-blur: 30px; --glass-sat: 190%; background: var(--seite-bg);
+  box-shadow: inset 0 1px 0 var(--kante), inset 0 0 0 1px color-mix(in oklch, var(--kante) 60%, transparent), var(--schatten-gross);
+}
+.tuning { max-height: calc(100vh - 82px); }
+/* Die Feintuning-Karte weicht dem Effektfenster aus, wenn beide am selben Rand sitzen (ui.js setzt --links-belegt / --rechts-belegt) */
+.tuning.angedockt { left: auto !important; right: calc(10px + var(--rechts-belegt, 0px)); top: 68px !important; max-height: calc(100vh - 80px); }
+.tuning.angedockt-links { left: calc(10px + var(--links-belegt, 0px)) !important; right: auto; top: 68px !important; max-height: calc(100vh - 80px); }
+.tuning.effekte.angedockt { right: 10px; }
+.tuning.effekte.angedockt-links { left: 10px !important; }
+/* Effektfenster: gleiche Karte, Katalog darin; eingeklappt bleibt nur der Kopf */
+.effekte { width: 400px; z-index: 4; }
+.effekte .auswahl-kopf .suche { margin: 8px 0 0; }
+.effekte .auswahl-kopf { position: sticky; top: -14px; z-index: 2; margin: -14px -14px 0; padding: 14px 14px 8px; background: var(--seite-bg); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.effekte.eingeklappt { height: auto !important; min-height: 0; resize: none; }
+.effekte.eingeklappt .suche, .effekte.eingeklappt #katalog { display: none; }
+.effekte .kopf-zeile { display: flex; align-items: center; gap: 6px; }
+.effekte .kopf-zeile b { margin-right: auto; font-size: 1.05em; }
+/* Größe ändern: Ecke unten rechts ziehen. Kopf = Griff zum Verschieben; nah am Rand zeigt ein Leuchtstreifen, wo sie einrastet */
+.tuning { resize: both; min-width: 260px; min-height: 180px; max-width: 70vw; }
+.tuning .auswahl-kopf { cursor: grab; touch-action: none; }
+.seite.glass.thick.zieht { opacity: .92; box-shadow: 0 30px 70px -20px oklch(0 0 0 / .45); }
+.tuning.zieht .auswahl-kopf { cursor: grabbing; }
+.seite.glass.thick.rastet-links { box-shadow: -6px 0 0 var(--accent), var(--schatten-gross); }
+.seite.glass.thick.rastet-rechts { box-shadow: 6px 0 0 var(--accent), var(--schatten-gross); }
+.seite > * { flex: none; }
+
+/* ---------- Knöpfe ---------- */
+.knopf {
+  background: var(--karte); color: var(--text); border: 1px solid var(--kante); border-radius: 12px; padding: 6px 11px;
+  font: inherit; font-size: var(--fs-sm); cursor: pointer; box-shadow: var(--schatten-klein);
+  transition: background var(--t-fast) var(--ease), transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), border-color var(--t-fast);
+}
+.knopf:hover { background: var(--karte-hover); border-color: var(--accent-line); transform: translateY(-1px); }
+.knopf:active { transform: translateY(0) scale(.98); }
+.knopf.klein { padding: 3px 10px; font-size: var(--fs-xs); border-radius: 999px; }
+.knopf.rund { width: 26px; height: 26px; padding: 0; display: inline-grid; place-items: center; flex: none; }
+.knopf.an, .auswahl-kopf .knopf.an:hover {
+  background: var(--grad); color: #fff; border-color: transparent;
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / .35), 0 6px 16px -6px color-mix(in oklch, var(--accent) 70%, transparent);
+}
+
+/* ---------- Katalog: Kacheln mit Farbstreifen je Effekt (Wegweiser, keine Bedeutung) ---------- */
+.gruppenname { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text-3); margin: 12px 0 6px; }
+.kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 6px; }
+.kacheln .knopf {
+  --c: var(--accent); position: relative; overflow: hidden; text-align: left; padding: 7px 9px 7px 13px; line-height: 1.25; border-radius: 14px; font-weight: 600;
+}
+.kacheln .knopf::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); opacity: .85; }
+.kacheln .knopf:hover { background: linear-gradient(100deg, color-mix(in oklch, var(--c) 12%, transparent), transparent 70%), var(--karte-hover); }
+.kacheln .knopf:nth-child(6n+2) { --c: var(--accent-2); }
+.kacheln .knopf:nth-child(6n+3) { --c: oklch(.66 .15 165); }
+.kacheln .knopf:nth-child(6n+4) { --c: oklch(.72 .15 65); }
+.kacheln .knopf:nth-child(6n+5) { --c: var(--accent-3); }
+.kacheln .knopf:nth-child(6n+6) { --c: oklch(.66 .13 205); }
+.kacheln .knopf .vorschau { display: block; width: calc(100% + 22px); margin: -7px -9px 6px -13px; max-width: none; aspect-ratio: 16 / 9; object-fit: cover; background: oklch(.2 .02 270); }
+.kacheln .knopf .kopf { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+.kacheln .knopf .zaehler { font-size: 10px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.kacheln .knopf.da { border-color: var(--accent-line); }
+.kacheln .knopf small { display: block; color: var(--text-3); font-size: 10.5px; font-weight: 450; }
+.kacheln .knopf.laedt { border-color: var(--c); animation: laedt 1s var(--ease) infinite alternate; }
+@keyframes laedt { to { background: color-mix(in oklch, var(--c) 16%, var(--karte-hover)); } }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0 2px; }
+#anzahl { color: var(--accent); font-variant-numeric: tabular-nums; }
+.menue[open] #anzahl { color: #fff; }
+
+/* ---------- Liste „Auf der Karte“ ---------- */
+.eintrag {
+  display: grid; grid-template-columns: 1fr auto auto; gap: 2px 6px; align-items: center; padding: 8px 10px; border-radius: 14px;
+  background: var(--karte); border: 1px solid var(--kante); box-shadow: var(--schatten-klein); margin-bottom: 6px; cursor: pointer;
+  user-select: none; transition: background var(--t-fast), border-color var(--t-fast);
+}
+.eintrag:hover { background: var(--karte-hover); }
+.eintrag.an { border-color: var(--accent-line); background: linear-gradient(120deg, color-mix(in oklch, var(--accent) 13%, transparent), transparent 75%), var(--karte-hover); box-shadow: 0 0 0 3px var(--accent-soft), var(--schatten-klein); }
+.eintrag b { font-size: var(--fs-sm); font-weight: 650; }
+.eintrag .wert, .eintrag .empf { grid-column: 1 / -1; font-size: 11px; color: var(--text-2); font-variant-numeric: tabular-nums; line-height: 1.35; }
+.eintrag .empf { color: var(--accent); font-weight: 550; }
+.eintrag.folgt b::before { content: '◎ '; color: var(--accent); }
+.leer { color: var(--text-3); font-size: var(--fs-xs); line-height: 1.4; padding: 10px; border: 1.5px dashed var(--line-2); border-radius: 14px; text-align: center; }
+
+/* ---------- Kopf der Auswahl: bleibt beim Rollen oben stehen ---------- */
+.auswahl-kopf {
+  position: sticky; top: -14px; z-index: 2; display: grid; gap: 3px; margin-bottom: 10px; padding: 10px 12px 12px 14px; border-radius: 20px;
+  border: 1px solid var(--kante);
+  background: linear-gradient(135deg, color-mix(in oklch, var(--accent-2) 16%, transparent), color-mix(in oklch, var(--accent) 12%, transparent) 50%, color-mix(in oklch, var(--accent-3) 12%, transparent)), color-mix(in oklch, var(--surface) 86%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: inset 0 1px 0 var(--kante), 0 10px 24px -14px oklch(.35 .1 268 / .4);
+}
+.kopf-zeile { display: flex; align-items: center; gap: 6px; }
+.kopf-zeile b { font: 750 19px/1.2 var(--font-display); letter-spacing: -.02em; margin-right: auto; }
+.auswahl-kopf .art, .auswahl-kopf .stand { font-size: var(--fs-xs); color: var(--text-2); line-height: 1.35; }
+.auswahl-kopf .stand.an { color: var(--accent); font-weight: 700; }
+.auswahl-kopf .vorlagen { margin-top: 6px; }
+.auswahl-kopf .knopf:disabled { opacity: .45; cursor: default; transform: none; }
+
+/* ---------- Klappblöcke (Module, Gruppen) ---------- */
+.block, .mod-panel { border-radius: 18px; background: var(--karte); border: 1px solid var(--kante); box-shadow: var(--schatten-klein); padding: 6px 12px; }
+.block > summary, .mod-panel > summary, details.gruppe > summary { list-style: none; cursor: pointer; }
+.block > summary::-webkit-details-marker, .mod-panel > summary::-webkit-details-marker, details.gruppe > summary::-webkit-details-marker { display: none; }
+.block > summary, .mod-panel > summary { font-weight: 650; font-size: var(--fs-sm); padding: 5px 0; display: flex; align-items: center; gap: 8px; }
+.block > summary::after, .mod-panel > summary::after, details.gruppe > summary::after {
+  content: '›'; margin-left: auto; font-size: 17px; line-height: 1; color: var(--text-3); transition: rotate var(--t) var(--ease-out), color var(--t-fast);
+}
+.block[open] > summary::after, .mod-panel[open] > summary::after, details.gruppe[open] > summary::after { rotate: 90deg; color: var(--accent); }
+.block > summary:hover, .mod-panel > summary:hover, details.gruppe > summary:hover { color: var(--accent); }
+.mod-punkt { width: 10px; height: 10px; border-radius: 50%; background: var(--grad); display: inline-block; box-shadow: 0 0 0 3px var(--accent-soft); flex: none; }
+.mod-koerper { display: grid; gap: 4px; padding-bottom: 6px; }
+details.gruppe { border-top: 1px solid var(--line); padding: 2px 0; }
+details.gruppe > summary { padding: 6px 0; font-size: var(--fs-sm); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+details.gruppe[open] { padding-bottom: 4px; }
+.gruppe-koerper { display: grid; gap: 4px; padding: 2px 0 8px; }
+.gruppe-koerper .info { color: var(--text-2); font-size: var(--fs-xs); line-height: 1.4; padding: 6px 9px; border-radius: 10px; background: color-mix(in oklch, var(--accent-2) 8%, transparent); }
+.gruppe-koerper .quelle { color: var(--text-3); font-size: 10.5px; line-height: 1.35; font-style: italic; }
+
+/* Reiter statt langer Liste: eine Gruppe sichtbar; die Kopfzeile der Gruppe bleibt nur, wenn sie einen Schalter trägt */
+.reiter { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 0 4px; }
+.reiter-knopf {
+  padding: 4px 11px; border-radius: 999px; font-size: var(--fs-xs); font-weight: 600; color: var(--text-2);
+  background: color-mix(in oklch, var(--text) 6%, transparent); border: 1px solid transparent; transition: background var(--t-fast), color var(--t-fast);
+}
+.reiter-knopf:hover { color: var(--accent); background: var(--accent-soft); }
+.reiter-knopf.an { background: var(--grad); color: #fff; box-shadow: 0 4px 12px -6px color-mix(in oklch, var(--accent) 70%, transparent); }
+.mit-reitern details.gruppe { border-top: 0; }
+.mit-reitern details.gruppe > summary { display: none; }
+.mit-reitern details.gruppe > summary:has(.haken) { display: flex; pointer-events: none; color: var(--text-2); font-size: var(--fs-xs); }
+.mit-reitern details.gruppe > summary:has(.haken) .haken { pointer-events: auto; }
+.mit-reitern details.gruppe > summary::after { display: none; }
+
+/* ---------- Regler: Name links, Wert als Plakette rechts, Spur darunter (Füllung zeigt den Stand) ---------- */
+.regler {
+  display: grid; grid-template-columns: 1fr auto auto; gap: 2px 6px; align-items: center; font-size: var(--fs-xs); color: var(--text);
+  padding: 5px 8px 3px; margin: 0 -8px; border-radius: 12px; transition: background var(--t-fast);
+}
+.regler:hover { background: color-mix(in oklch, var(--accent) 7%, transparent); }
+.regler > span { font-weight: 550; }
+.regler input { grid-column: 1 / -1; width: 100%; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.regler output {
+  color: var(--accent); background: var(--accent-soft); font: 600 11px/1.5 var(--mono); font-variant-numeric: tabular-nums;
+  padding: 0 8px; border-radius: 999px; min-width: 3.5em; text-align: center;
+}
+/* geändert: Punkt vor dem Namen, Wert in Pink, Knopf ↺ setzt nur diesen Regler zurück */
+.regler .zurueck { visibility: hidden; width: 20px; height: 20px; border-radius: 50%; font-size: 12px; line-height: 1; color: var(--accent-3); background: color-mix(in oklch, var(--accent-3) 12%, transparent); }
+.regler .zurueck:hover { background: var(--accent-3); color: #fff; }
+.regler.geaendert .zurueck { visibility: visible; }
+.regler.geaendert > span::before { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 6px 1px 0; border-radius: 50%; background: var(--accent-3); }
+.regler.geaendert output { color: var(--accent-3); background: color-mix(in oklch, var(--accent-3) 13%, transparent); }
+.regler:not(.geaendert) > span::before { content: ''; display: inline-block; width: 6px; margin-right: 6px; }
+.zeile { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: var(--fs-xs); padding: 3px 0; }
+.vorlagen { display: flex; gap: 6px; flex-wrap: wrap; }
+.haken { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+select {
+  background: var(--karte-hover); color: var(--text); border: 1px solid var(--line-2); border-radius: 10px; padding: 4px 8px;
+  font: inherit; font-size: var(--fs-xs); cursor: pointer; box-shadow: var(--schatten-klein);
+}
+select:hover { border-color: var(--accent-line); }
+select option { background: var(--surface); color: var(--text); }
+
+.meldung { position: fixed; left: 50%; top: 50%; translate: -50% -50%; max-width: min(520px, 90vw); border-radius: 26px; padding: 22px 26px; font-size: var(--fs-sm); line-height: 1.5; z-index: 6; }
+
+/* ---------- Waffenleiste ---------- */
+.waffen {
+  position: fixed; left: 50%; bottom: 12px; translate: -50% 0; z-index: 3; display: grid; gap: 6px; justify-items: center; padding: 10px 14px 8px;
+  border-radius: 22px; background: var(--seite-bg); -webkit-backdrop-filter: blur(26px) saturate(190%); backdrop-filter: blur(26px) saturate(190%);
+  box-shadow: inset 0 1px 0 var(--kante), inset 0 0 0 1px color-mix(in oklch, var(--kante) 60%, transparent), var(--schatten-gross);
+  max-width: calc(100vw - 20px); box-sizing: border-box; color: var(--text);
+}
+.waffen[hidden] { display: none; }
+.waffen .wzeile { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
+.waffen [data-werkzeug] { font-weight: 650; }
+.wregler { display: grid; grid-template-columns: auto auto; gap: 0 8px; width: 118px; font-size: var(--fs-xs); }
+.wregler output { justify-self: end; color: var(--accent); font: 600 11px/1.5 var(--mono); }
+.wregler input { grid-column: 1 / -1; width: 100%; height: 14px; margin: 0; accent-color: var(--accent); }
+.whinweis { font-size: 11px; color: var(--text-2); text-align: center; }
+body.mit-waffe .tuning, body.mit-waffe .tuning.angedockt, body.mit-waffe .tuning.angedockt-links { max-height: calc(100vh - 220px); }
+
+/* ---------- schmale Schirme: Leiste rollt waagerecht, Menüs volle Breite, Feintuning als Platte unten ---------- */
+@media (max-width: 960px) {
+  .leiste { overflow-x: auto; scrollbar-width: none; }
+  .menue { position: static; }
+  .platte, .platte.breit { position: fixed; left: 10px; right: 10px; top: 64px; width: auto; }
+  .status { max-width: none; flex: none; }
+  .tuning, .tuning.angedockt { left: 10px !important; right: 10px; top: auto !important; bottom: 10px; width: auto; max-height: 48vh; }
+  body.mit-waffe .tuning, body.mit-waffe .tuning.angedockt { bottom: auto; top: 64px !important; max-height: 34vh; }
+  .tuning.effekte, .tuning.effekte.angedockt, .tuning.effekte.angedockt-links { left: 10px !important; right: 10px; top: 64px !important; bottom: auto; width: auto !important; max-height: 60vh; resize: none; }
+  .whinweis { display: none; }
+}
+/* Bausteine und ⓘ wie procedural-planets (shell.css): Haken je Funktion mit Version, Kreis-i, Blase links, Erklärfenster unten links */
+.baustein-gruppe { display: grid; gap: 6px; }
+.zeile.baustein { justify-content: flex-start; font-weight: 560; }
+.baustein-koerper { display: grid; gap: 6px; padding-left: 22px; }
+.baustein-koerper[hidden] { display: none; }
+.regler-name { display: inline-flex; align-items: center; gap: 6px; }
+.i-knopf { display: inline-grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: none; color: #7f8aa0; cursor: pointer; flex: none; }
+.i-knopf svg { width: 16px; height: 16px; }
+.i-knopf:hover, .i-knopf:focus-visible { color: var(--accent); }
+.vfx-tip { position: fixed; z-index: 20; max-width: 280px; padding: 7px 10px; pointer-events: none; background: #0d0e12; border: 1px solid color-mix(in oklch, var(--text) 14%, transparent); border-radius: 6px; color: var(--text); font-size: 12.5px; line-height: 1.4; box-shadow: 0 4px 16px rgba(0,0,0,.5); }
+.vfx-detail { position: fixed; z-index: 15; left: 16px; bottom: 16px; width: min(420px, calc(100vw - 32px)); max-height: 45vh; overflow-y: auto; padding: 12px 14px; box-sizing: border-box; background: rgba(13,14,18,.95); border: 1px solid color-mix(in oklch, var(--text) 14%, transparent); border-radius: 8px; color: var(--text-2); font-size: 13px; line-height: 1.5; }
+.vfx-detail h3 { margin: 0 24px 6px 0; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
+.vfx-detail .detail-zu { position: absolute; top: 8px; right: 8px; padding: 2px 7px; }
+.vfx-detail code { color: var(--accent); white-space: pre-wrap; }
+.vfx-detail .quelle, .vfx-detail .zurueck { margin: 8px 0 0; font-size: 12px; }

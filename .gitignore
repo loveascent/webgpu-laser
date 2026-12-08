@@ -1,0 +1,4 @@
+effekte/extern/
+node_modules/
+*.log
+__pycache__/

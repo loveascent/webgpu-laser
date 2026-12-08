@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laser-Effekte</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #ddd; font: 12px system-ui, sans-serif; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #leiste { position: fixed; left: 12px; top: 12px; right: 290px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  button, select { background: #1a1d22d9; color: #ddd; border: 1px solid #3a3f47; padding: 6px 10px; border-radius: 6px; cursor: pointer; font: inherit; }
+  button.an { background: #6b3a1bd9; border-color: #ff8a3d; }
+  #leiste label { display: flex; gap: 4px; align-items: center; background: #1a1d22b0; padding: 2px 6px; border-radius: 6px; }
+  #regler { position: fixed; right: 10px; top: 10px; bottom: 10px; width: 265px; overflow-y: auto; background: #0d0f12d9;
+            border: 1px solid #2a2e35; border-radius: 8px; padding: 6px 12px; }
+  h3 { margin: 10px 0 4px; font-size: 12px; color: #ff9a55; text-transform: uppercase; letter-spacing: .06em; }
+  #regler label { display: block; margin: 6px 0 8px; }
+  .kopf { display: flex; justify-content: space-between; align-items: center; }
+  .kopf button { padding: 0 6px; font-size: 12px; line-height: 18px; opacity: .35; }
+  .kopf button.geaendert { opacity: 1; border-color: #ff8a3d; }
+  input[type=range] { width: 100%; accent-color: #ff8a3d; }
+  small { display: block; color: #8b93a0; font-family: ui-monospace, monospace; font-size: 10.5px; }
+  #warnung { display: none; position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); max-width: 460px;
+             background: #2a1208f2; border: 1px solid #ff8a3d; border-radius: 8px; padding: 14px; line-height: 1.5; }
+  #warnung button { margin-top: 10px; }
+  #info { position: fixed; left: 12px; bottom: 12px; white-space: pre; opacity: .85; text-shadow: 0 0 3px #000; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="leiste">
+  <label>Szene <select id="szene"><option value="wand">Wand</option><option value="mond">Todesstern → Mond</option></select></label>
+  <label>Qualität <select id="quali"></select></label>
+  <label>Bildrate <select id="fps"><option value="30">30</option><option value="60">60</option><option value="120">120</option><option value="144">144</option><option value="1000">frei</option></select></label>
+  <button id="feuer">Laser</button>
+  <button id="maus">Maus zielt</button>
+  <button id="neu">Neu</button>
+  <button id="alle">Alle Regler zurücksetzen</button>
+</div>
+<div id="regler"></div>
+<div id="info"></div>
+<div id="warnung"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

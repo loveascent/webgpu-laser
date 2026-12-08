@@ -1,0 +1,58 @@
+/* base · reset, typography, focus, selection, scrollbars, motion preferences, background fallback (when no WebGPU). */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; interpolate-size: allow-keywords; scrollbar-gutter: stable; }
+  body {
+    min-height: 100dvh; font: 400 var(--fs)/1.5 var(--font); color: var(--text); letter-spacing: -.003em;
+    background: var(--bg); -webkit-font-smoothing: antialiased; font-synthesis-weight: none; text-rendering: optimizeLegibility;
+  }
+  /* aurora fallback – the WebGPU canvas (kit/gpu.js) paints over it when available */
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background:
+      radial-gradient(60vmax 50vmax at 12% 8%, var(--aura-1), transparent 62%),
+      radial-gradient(55vmax 45vmax at 92% 22%, var(--aura-2), transparent 60%),
+      radial-gradient(70vmax 55vmax at 55% 105%, var(--aura-3), transparent 62%), var(--bg);
+  }
+  body::after { /* fine grain: kills banding in dark gradients */
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .045; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 650; letter-spacing: -.022em; line-height: 1.15; text-wrap: balance; }
+  h1 { font-size: var(--fs-2xl); letter-spacing: -.03em; }
+  h2 { font-size: var(--fs-xl); }
+  h3 { font-size: var(--fs-lg); }
+  h4 { font-size: var(--fs-md); }
+  p { text-wrap: pretty; }
+  a { color: var(--accent); text-decoration: none; text-underline-offset: 3px; }
+  a:hover { text-decoration: underline; }
+  img, svg, video, canvas { display: block; max-width: 100%; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: 0; }
+  :disabled { cursor: not-allowed; opacity: .5; }
+  code, kbd, pre, samp { font-family: var(--mono); font-size: .92em; font-variant-ligatures: none; }   /* -- stays two hyphens */
+  small, .small { font-size: var(--fs-sm); }
+  .muted { color: var(--text-2); }
+  .faint { color: var(--text-3); }
+  .num, time { font-variant-numeric: tabular-nums; }
+  ::selection { background: color-mix(in oklch, var(--accent) 38%, transparent); }
+  :focus-visible { outline: none; box-shadow: var(--focus); }
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in oklch, var(--text) 22%, transparent) transparent; }
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .i { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .i.fill { fill: currentColor; stroke: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  }
+  :root[data-motion="off"] *, :root[data-motion="off"] *::before, :root[data-motion="off"] *::after { animation: none !important; transition: none !important; }
+
+  /* view transitions between pages: soft depth crossfade */
+  @view-transition { navigation: auto; }
+  ::view-transition-old(main) { animation: vt-out 180ms var(--ease) both; }
+  ::view-transition-new(main) { animation: vt-in 340ms var(--ease-out) both; }
+  @keyframes vt-out { to { opacity: 0; transform: scale(.985); filter: blur(4px); } }
+  @keyframes vt-in { from { opacity: 0; transform: translateY(8px) scale(1.01); filter: blur(6px); } }
+}

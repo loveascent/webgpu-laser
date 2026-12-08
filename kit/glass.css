@@ -1,0 +1,52 @@
+/* glass · Liquid-Glass materials. .glass (standard) · .thin (controls) · .thick (sheets, menus) · .clear (over media)
+   Layers: tint + blur/saturation · gradient rim (::before, light on the edge) · pointer specular (::after, kit/glass.js sets
+   --px/--py) · optional .lens = real refraction via SVG displacement (Chromium; kit/glass.js builds the map). */
+@layer glass {
+  .glass {
+    position: relative; isolation: isolate;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+    border-radius: var(--r-lg);
+    box-shadow: inset 0 1px 0 0 var(--rim-hi), inset 0 0 0 1px var(--rim-lo), 0 1px 2px oklch(0 0 0 / .1), 0 18px 44px -18px var(--shadow);
+  }
+  .glass::before {
+    content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: linear-gradient(158deg, var(--rim-hi), transparent 32%, transparent 64%, color-mix(in oklch, var(--rim-hi) 55%, transparent));
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+  }
+  .glass::after {
+    content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(360px circle at var(--px, 50%) var(--py, -20%), oklch(1 0 0 / .085), transparent 62%);
+    opacity: var(--lit, 0); transition: opacity var(--t-slow) var(--ease);
+  }
+  .glass:hover { --lit: 1; }
+  .glass > * { position: relative; z-index: 3; }
+  .glass.thin { --glass-a: .28; --glass-blur: 16px; box-shadow: inset 0 1px 0 0 color-mix(in oklch, var(--rim-hi) 70%, transparent), inset 0 0 0 1px var(--rim-lo); }
+  .glass.thick { background: var(--glass-thick); --glass-blur: 40px; }
+  .glass.clear { --glass-a: .12; --glass-blur: 10px; --glass-sat: 140%; }
+  .glass.flat { box-shadow: inset 0 0 0 1px var(--rim-lo); }
+  .glass.flat::before { display: none; }
+  /* glass that scrolls itself: pseudo-elements would scroll away with the content – rim comes from inset shadows only */
+  .glass.scroller { overflow: auto; overscroll-behavior: contain; }
+  .glass.scroller::before, .glass.scroller::after { display: none; }
+  .glass.scroller > * { position: static; }
+
+  /* Liquid lens: displacement + blur. Two declarations – browsers without SVG backdrop filters keep the first. */
+  .lens { backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)); }
+  .lens[style*="--lens"] { backdrop-filter: var(--lens) blur(calc(var(--glass-blur) * .55)) saturate(calc(var(--glass-sat) + 20%)) brightness(1.04); }
+
+  /* continuous (squircle) corners where supported – iOS-like */
+  @supports (corner-shape: squircle) {
+    .glass, .glass::before, .glass::after, .btn, .field input, .card, .sheet, .chip, .seg { corner-shape: squircle; }
+    .glass { border-radius: calc(var(--r-lg) * 1.55); }
+  }
+
+  /* tint helpers: a tile glows with its own colour */
+  .tint-1 { --tint: var(--accent); } .tint-2 { --tint: var(--accent-2); } .tint-3 { --tint: var(--accent-3); }
+  .tint-ok { --tint: var(--ok); } .tint-warn { --tint: var(--warn); } .tint-bad { --tint: var(--bad); }
+  [class*="tint-"].glass { background: linear-gradient(160deg, color-mix(in oklch, var(--tint) 16%, transparent), transparent 70%), var(--glass); }
+
+  /* light themes: glass needs a whiter body and a darker hairline */
+  [data-theme="wolke"] .glass, [data-theme="sand"] .glass, [data-theme="salbei"] .glass { box-shadow: inset 0 1px 0 0 var(--rim-hi), inset 0 0 0 1px var(--rim-lo), 0 1px 2px oklch(0 0 0 / .04), 0 16px 40px -18px var(--shadow); }
+}

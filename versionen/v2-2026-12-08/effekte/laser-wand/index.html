@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laser-Bühne v2 · 08.12.</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #ddd; font: 12px system-ui, sans-serif; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #leiste { position: fixed; left: 12px; top: 12px; right: 360px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  button, select { background: #1a1d22d9; color: #ddd; border: 1px solid #3a3f47; padding: 6px 10px; border-radius: 6px; cursor: pointer; font: inherit; }
+  button.an { background: #6b3a1bd9; border-color: #ff8a3d; }
+  #leiste label { display: flex; gap: 4px; align-items: center; background: #1a1d22b0; padding: 2px 6px; border-radius: 6px; }
+  /* v2 08.12.: Menü wie der Felsplanet (procedural-planets): Gruppen, Haken „Name · Version · Datum“, ⓘ, Regler nur wenn an */
+  #regler { position: fixed; right: 10px; top: 10px; bottom: 10px; width: 330px; overflow-y: auto; background: #0e0f13f2;
+            border: 1px solid #23252c; border-radius: 10px; padding: 4px 16px 16px; color: #e9e9ec; font: 13px/1.35 system-ui, sans-serif; }
+  #regler .gruppe { border-bottom: 1px solid #23252c; padding: 10px 0 12px; }
+  #regler h2 { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+  #regler h2 .zu { background: none; border: 0; color: #9aa0ab; font-size: 18px; padding: 0 2px; line-height: 1; }
+  #regler .gruppe.eingeklappt > :not(h2) { display: none; }
+  #regler .baustein { margin: 2px 0 10px; }
+  #regler .baustein[hidden], #regler .unter[hidden] { display: none; }
+  #regler .haken { display: flex; align-items: center; gap: 8px; margin: 8px 0 6px; cursor: pointer; }
+  #regler .haken input { width: 17px; height: 17px; margin: 0; accent-color: #d9a35a; }
+  #regler .zeile { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 6px 0; }
+  #regler .zeile select { max-width: 190px; background: #16181d; color: #e9e9ec; border: 1px solid #2c2f37; border-radius: 6px; padding: 6px 8px; }
+  #regler .regler { display: block; margin: 8px 0 10px; }
+  #regler .kopf { display: flex; justify-content: space-between; align-items: center; }
+  #regler .name { display: inline-flex; align-items: center; gap: 6px; }
+  #regler .wert { color: #d9a35a; font: 12.5px ui-monospace, monospace; }
+  #regler .regler.geaendert .wert::before { content: '● '; font-size: 9px; vertical-align: 2px; }
+  #regler input[type=range] { width: 100%; height: 6px; margin: 8px 0 0; appearance: none; border-radius: 3px; background: #2a2c33; accent-color: #d9a35a; }
+  #regler input[type=range]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #d9a35a; border: 0; }
+  #regler .i { display: inline-grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; background: none; color: #9aa0ab; cursor: pointer; opacity: 1; }
+  #regler .i svg { width: 16px; height: 16px; }
+  #regler .i:hover { color: #d9a35a; }
+  .tipp { position: fixed; z-index: 20; padding: 7px 10px; background: #0d0e12; border: 1px solid #2c2f37; border-radius: 6px; color: #e9e9ec; font: 13px system-ui; pointer-events: none; }
+  #detail { position: fixed; left: 12px; bottom: 60px; width: min(440px, calc(100vw - 380px)); max-height: 45vh; overflow-y: auto; background: #0d0e12f2;
+            border: 1px solid #2c2f37; border-radius: 8px; padding: 12px 14px; color: #c9ccd3; font: 13px/1.5 system-ui; white-space: pre-wrap; }
+  #detail h3 { margin: 0 26px 6px 0; color: #e9e9ec; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
+  #detail button { position: absolute; top: 8px; right: 8px; padding: 2px 7px; }
+  #leiste a { color: #ffb070; background: #1a1d22b0; padding: 6px 10px; border-radius: 6px; text-decoration: none; }
+  #warnung { display: none; position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); max-width: 460px;
+             background: #2a1208f2; border: 1px solid #ff8a3d; border-radius: 8px; padding: 14px; line-height: 1.5; }
+  #warnung button { margin-top: 10px; }
+  #info { position: fixed; left: 12px; bottom: 12px; white-space: pre; opacity: .85; text-shadow: 0 0 3px #000; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="leiste">
+  <label>Qualität <select id="quali"></select></label>
+  <label>Bildrate <select id="fps"><option value="30">30</option><option value="60">60</option><option value="120">120</option><option value="144">144</option><option value="1000">frei</option></select></label>
+  <button id="neu">Neu</button>
+  <button id="alle">Alle Regler zurücksetzen</button>
+  <a href="../../../v1-2026-10-06/effekte/laser-wand/" target="_blank" title="Urfassung, unverändert">v1 · Urfassung 06.10. öffnen</a>
+</div>
+<div id="regler"></div>
+<div id="info"></div>
+<div id="detail" hidden><button type="button" onclick="this.parentElement.hidden=true">✕</button><h3></h3><div></div></div>
+<div id="warnung"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

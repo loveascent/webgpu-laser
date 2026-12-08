@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- Laser · v3 · 08.12.2026 – WebGPU-Laser schneidet Beton, Rauch und Feuer im 3D-Gasgitter. Optik: Atrium-Kit (kit/) + Oberfläche der VFX-Karte (ui/). -->
+<html lang="de" data-theme="nacht">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WebGPU Laser · v3</title>
+<meta name="description" content="Real-time WebGPU laser cutting concrete: Gaussian beam, ablation, smoke and fire in a 3D gas grid, cuttable cube with rigid-body fragments.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="ui/ui.css">
+<link rel="stylesheet" href="ui/laser.css">
+</head>
+<body>
+<canvas id="bild" aria-label="Laser scene"></canvas>
+
+<header class="leiste" id="leiste">
+  <b class="marke">Laser · v3</b>
+  <label class="feld"><span data-t="szene"></span> <select id="szene"></select></label>
+  <label class="feld"><span data-t="version"></span> <select id="version"></select></label>
+  <details class="menue"><summary class="knopf" data-t="grafik"></summary>
+    <div class="platte glass thick">
+      <label class="zeile"><span data-t="qualitaet"></span> <select id="quali"></select></label>
+      <label class="zeile"><span data-t="bildrate"></span> <select id="fps"><option value="30">30</option><option value="60">60</option><option value="120">120</option><option value="144">144</option><option value="1000" data-t="frei"></option></select></label>
+    </div></details>
+  <button class="knopf schalter" id="feuer" data-t="feuer"></button>
+  <button class="knopf" id="neu" data-t="neu"></button>
+  <details class="menue"><summary class="knopf" title="?">?</summary>
+    <div class="platte glass thick"><p class="hilfe" id="hinweis"></p></div></details>
+  <button class="knopf klein" id="sprache"></button>
+  <div class="status" id="hud" role="status"></div>
+</header>
+
+<aside class="seite rechts tuning glass thick angedockt" id="rechts">
+  <section id="auswahl"></section>
+</aside>
+
+<div class="meldung glass thick" id="meldung" hidden></div>
+<div class="meldung glass thick" id="warnung" style="display:none"></div>
+<script type="module" src="effekte/laser-wand/main.js"></script>
+</body>
+</html>

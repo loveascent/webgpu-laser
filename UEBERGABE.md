@@ -40,3 +40,7 @@ Bilder dazu: Laser-Bühne v2 (Rauchbox abgeschnitten), Niagara Carnage (Redefine
 Richtig wäre: **VFX-Karte (webgpu-vfx) 1:1 kopieren, Bühne leeren, mit Laser + Würfeln befüllen, deren Feintuning im Karten-Panel.** Keine eigene Leiste/Menüs, nichts erfinden.
 Englisch fehlt aus seiner Sicht komplett. Offen außerdem: Laden hing in den letzten Läufen (Würfel/Rapier-Worker), Fotos, Rapier-Fix in der VFX-Karte.
 Gepusht ist der Zwischenstand: github.com/loveascent/webgpu-laser (Pages an).
+
+## Stand 08.12. spät (Repo = VFX-Karte 1:1, Katalog nur Laser/Körper)
+Erledigt: Leiste Qualität + max fps + Auto-Abstufung < 25 fps; Kacheln Laser → Betonwand / → Mond; Mond-Laser Standard = 01.12. Urfassung (langsamer Skript-Schnitt, Gas-Rauch).
+Offen (Auftrag 08.12.): Schatten fehlen für Mond, Todesstern, Rauch, kleine Körper (nur der große Würfel hat welche); Laser heller als im Original und ohne Licht/Glow auf die Umgebung; Rauch der Wand beim Würfelschnitt; Englisch; Fotos.
